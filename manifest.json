@@ -1,0 +1,20 @@
+{
+  "name": "Tickets Taxi 58mm",
+  "short_name": "Tickets Taxi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/f59e0b/0f1115.png?text=TAXI",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/f59e0b/0f1115.png?text=TAXI",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
