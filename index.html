@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Tickets Taxi 58mm</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --card-2: #242833;
+      --border: #2e3444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Ticket térmico realista de 58mm x 96mm fijo */
+    .ticket-58 {
+      width: 58mm;
+      height: 96mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 2.5mm 2.5mm;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      line-height: 1.15;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .ticket-58 * {
+      font-family: "Courier New", Courier, monospace;
+    }
+    .ticket-58 .t-date {
+      text-align: center;
+      font-weight: bold;
+      font-size: 9.5px;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+      padding: 2.5px 0;
+      margin-bottom: 2px;
+      text-transform: capitalize;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ticket-58 .t-rows {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+    }
+    .ticket-58 .t-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+      padding: 1.5px 0;
+      border-bottom: 1px dotted #ccc;
+    }
+    .ticket-58 .t-row .lbl {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 10px;
+      font-weight: bold;
+    }
+    .ticket-58 .t-row .lbl-sub {
+      font-size: 7.5px;
+      font-weight: normal;
+      color: #333;
+      margin-left: 2px;
+    }
+    .ticket-58 .t-row .amt {
+      white-space: nowrap;
+      font-weight: bold;
+      font-size: 10.5px;
+    }
+    .ticket-58 .t-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: bold;
+      font-size: 11px;
+      border-top: 1.5px solid #000;
+      border-bottom: 1.5px solid #000;
+      padding: 3px 0;
+      margin-top: 2px;
+    }
+    .ticket-58 .t-result {
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+      border: 1.5px solid #000;
+      padding: 3.5px;
+      margin-top: 3px;
+    }
+
+    /* Hoja A4 recortable (vista previa adaptable en pantalla: cuadrícula 2x2 para 4 tickets) */
+    .a4-preview-outer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px 0;
+    }
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 16mm 14mm;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      display: grid;
+      grid-template-columns: repeat(2, 58mm);
+      grid-template-rows: repeat(2, auto);
+      justify-content: center;
+      align-content: center;
+      column-gap: 18mm;
+      row-gap: 14mm;
+      transform-origin: top center;
+    }
+    .a4-sheet .ticket-cut-cell {
+      border: 1px dashed #9ca3af;
+      padding: 1.5mm;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+    }
+    .a4-sheet .ticket-58 {
+      box-shadow: none;
+      border-radius: 0;
+      width: 58mm;
+      height: 96mm;
+      padding: 2.5mm 2.5mm;
+    }
+
+    /* Animaciones suaves para modales */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-sheet {
+      animation: slideUp 0.2s ease-out;
+    }
+
+    /* Reglas de impresión para 58mm térmica y A4 recortable */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      header, nav.bottom-nav, .no-print {
+        display: none !important;
+      }
+      main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+      .ticket-wrap {
+        padding: 0 !important;
+        justify-content: flex-start !important;
+      }
+      .ticket-58 {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+      }
+      body.print-mode-58 .ticket-58 {
+        width: 58mm !important;
+        height: 96mm !important;
+        padding: 2mm !important;
+      }
+      body.print-mode-a4 .a4-preview-outer {
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.print-mode-a4 .a4-sheet {
+        transform: none !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        width: 210mm !important;
+        height: 297mm !important;
+      }
+    }
+  </style>
+  <!-- Inyección dinámica de @page según formato elegido -->
+  <style id="dynamicPageStyle">
+    @page { size: 58mm 96mm; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header fijo -->
+  <header class="sticky top-0 z-30 bg-[#0f1115]/95 backdrop-blur-md border-b border-[#2e3444] px-4 py-3.5 flex items-center justify-between">
+    <h1 id="headerTitle" class="text-lg font-extrabold tracking-tight text-white">Días</h1>
+    <div id="headerAction" class="flex items-center gap-2"></div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main id="app" class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24"></main>
+
+  <!-- Navegación inferior fija -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-[#14171d]/95 backdrop-blur-md border-t border-[#2e3444] grid grid-cols-4 h-16">
+    <button id="nav-days" onclick="switchTab('days')" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-500">
+      <span class="text-lg leading-none">📅</span>
+      <span class="text-[11px] font-semibold">Días</span>
+    </button>
+    <button id="nav-print" onclick="switchTab('print')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400">
+      <span class="text-lg leading-none">🖨️</span>
+      <span class="text-[11px] font-semibold">Imprimir</span>
+    </button>
+    <button id="nav-gas" onclick="switchTab('gas')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400">
+      <span class="text-lg leading-none">⛽</span>
+      <span class="text-[11px] font-semibold">Gasolina</span>
+    </button>
+    <button id="nav-menu" onclick="switchTab('menu')" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400">
+      <span class="text-lg leading-none">☰</span>
+      <span class="text-[11px] font-semibold">Menú</span>
+    </button>
+  </nav>
+
+  <!-- Contenedores para modales y avisos -->
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] pointer-events-none"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tickets-taxi-58mm';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD4ci3ePlwVwCR5ed2YTIUEnBWibbN97iw",
+      authDomain: "taxi-cuentas-f0a17.firebaseapp.com",
+      projectId: "taxi-cuentas-f0a17",
+      storageBucket: "taxi-cuentas-f0a17.firebasestorage.app",
+      messagingSenderId: "522949575079",
+      appId: "1:522949575079:web:d8d27b631c39c61a853682",
+      measurementId: "G-R576XQN78C"
+    };
+    const localFbConfigRaw = (() => { try { return localStorage.getItem('tickets_taxi_fb_config'); } catch (e) { return null; } })();
+    const hasFirebaseConfig = true;
+    let fbApp = null, fbAuth = null, fbDb = null, fbUnsub = null;
+    let currentUser = null;
+    let syncStatus = 'Local (sin conexión Google)';
+
+    if (hasFirebaseConfig) {
+      try {
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : (localFbConfigRaw ? JSON.parse(localFbConfigRaw) : DEFAULT_FIREBASE_CONFIG);
+        fbApp = initializeApp(firebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        onAuthStateChanged(fbAuth, (user) => {
+          currentUser = user;
+          if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+          if (user) {
+            syncStatus = `Conectado: ${user.email || user.displayName || 'Google'}`;
+            const userDoc = doc(fbDb, 'users', user.uid, 'apps', appId);
+            fbUnsub = onSnapshot(userDoc, (snap) => {
+              if (snap.exists() && window.__applyCloudState) {
+                window.__applyCloudState(snap.data());
+              }
+            }, () => {
+              syncStatus = 'Error de sincronización';
+            });
+          } else {
+            syncStatus = 'Local (sin conexión Google)';
+          }
+          if (window.currentTab === 'menu' && typeof window.render === 'function') {
+            window.render();
+          }
+        });
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          signInWithCustomToken(fbAuth, __initial_auth_token).catch(() => {});
+        }
+      } catch (e) {
+        syncStatus = 'Error al iniciar Firebase';
+      }
+    }
+
+    window.__cloudPush = async (newState) => {
+      if (!fbDb || !currentUser) return;
+      try {
+        const userDoc = doc(fbDb, 'users', currentUser.uid, 'apps', appId);
+        await setDoc(userDoc, newState, { merge: true });
+      } catch (e) {}
+    };
+
+    window.__googleLogin = async () => {
+      if (!fbAuth) {
+        window.showToast('Añade tu configuración de Firebase en el menú para activar Google', 'error');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(fbAuth, provider);
+        window.showToast('Sesión iniciada con Google');
+      } catch (e) {
+        window.showToast('No se pudo iniciar sesión con Google', 'error');
+      }
+    };
+
+    window.__saveFirebaseConfig = (rawJson) => {
+      try {
+        const parsed = JSON.parse(rawJson);
+        if (!parsed.apiKey || !parsed.projectId) {
+          window.showToast('Configuración de Firebase inválida', 'error');
+          return false;
+        }
+        localStorage.setItem('tickets_taxi_fb_config', JSON.stringify(parsed));
+        window.showToast('Configuración guardada. Recargando...');
+        setTimeout(() => location.reload(), 900);
+        return true;
+      } catch (e) {
+        window.showToast('El texto no es un JSON válido', 'error');
+        return false;
+      }
+    };
+
+    window.__googleLogout = async () => {
+      if (!fbAuth) return;
+      try {
+        await signOut(fbAuth);
+        window.showToast('Sesión cerrada');
+      } catch (e) {}
+    };
+
+    window.__getAuthInfo = () => ({
+      user: currentUser,
+      syncStatus,
+      hasFirebaseConfig
+    });
+  </script>
+
+  <script>
+    // 10 campos en el orden exacto solicitado
+    const FIELDS = [
+      { key: 'taximetro', label: 'Taxímetro', type: 'single' },
+      { key: 'uber', label: 'Uber', type: 'single' },
+      { key: 'uberPropina', label: 'Uber (Propina y Otros)', type: 'single' },
+      { key: 'visas', label: 'Visas', type: 'list' },
+      { key: 'freenow9', label: 'FreeNow 9', type: 'list' },
+      { key: 'freenowApp', label: 'FreeNow App', type: 'list' },
+      { key: 'freenowPropina', label: 'FreeNow (Propina y Otros)', type: 'list' },
+      { key: 'cabifyApp', label: 'Cabify App', type: 'list' },
+      { key: 'cabifyEfectivo', label: 'Cabify Efectivo', type: 'list' },
+      { key: 'cabifyPropina', label: 'Cabify (Propina y Otros)', type: 'list' }
+    ];
+
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const WEEKDAYS_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+    const STORAGE_KEY = 'tickets_taxi_58mm_pwa_v2';
+    const MAX_A4_TICKETS = 4;
+
+    let state = loadState();
+    let currentTab = 'days';
+    window.currentTab = currentTab;
+    let selectedDayId = state.days.length ? state.days[state.days.length - 1].id : null;
+    let printFormat = '58mm';
+    let a4SelectedIds = state.days.slice(-MAX_A4_TICKETS).map(d => d.id);
+
+    // Estado jerárquico de Gasolina: año y mes actual (diciembre 2026) abiertos por defecto
+    let gasExpandedYears = { 2026: true };
+    let gasExpandedMonths = { '2026-12': true };
+
+    // Estado jerárquico de Días: año y mes actual (diciembre 2026) abiertos por defecto
+    let daysExpandedYears = { 2026: true };
+    let daysExpandedMonths = { '2026-12': true };
+
+    // Estado del calendario visual
+    let calViewYear = 2026;
+    let calViewMonth = 11; // 0-indexed (11 = Diciembre)
+    let calTempDate = '2026-12-23';
+    let calMode = 'addDay'; // 'addDay' | 'print58' | 'printA4' | 'gasDate'
+    let calTempA4Ids = [];
+
+    window.__applyCloudState = (parsed) => {
+      if (!parsed || !Array.isArray(parsed.days)) return;
+      state = {
+        settings: parsed.settings || {},
+        days: parsed.days,
+        gas: Array.isArray(parsed.gas) ? parsed.gas : []
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    };
+
+    function getDefaultState() {
+      return {
+        settings: {},
+        days: [],
+        gas: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.settings) parsed.settings = {};
+          if (!Array.isArray(parsed.days)) parsed.days = [];
+          if (!Array.isArray(parsed.gas)) parsed.gas = [];
+          return parsed;
+        }
+      } catch (e) {
+        console.error('Error al cargar localStorage:', e);
+      }
+      const def = getDefaultState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(def)); } catch (e) {}
+      return def;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (window.__cloudPush) window.__cloudPush(state);
+      } catch (e) {
+        showToast('Error al guardar datos', 'error');
+      }
+    }
+
+    // Formateadores en español
+    function fmtEUR(cents) {
+      const val = (cents || 0) / 100;
+      return val.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function fmtRoundEUR(cents) {
+      const val = Math.round((cents || 0) / 100);
+      return (val > 0 ? '+' : '') + val + ' €';
+    }
+
+    function fmtRoundTicketEUR(cents) {
+      const val = Math.round((cents || 0) / 100);
+      return val + ' €';
+    }
+
+    function fmtPricePerLiter(milli) {
+      const val = (milli || 0) / 1000;
+      return val.toLocaleString('es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' €/L';
+    }
+
+    function fmtLiters(centi) {
+      const val = (centi || 0) / 100;
+      return val.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' L';
+    }
+
+    function fmtDateLong(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function fmtMonthYear(isoMonth) {
+      const [y, m] = isoMonth.split('-').map(Number);
+      const dt = new Date(y, m - 1, 1);
+      return dt.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+    }
+
+    // Aviso toast
+    let toastTimer = null;
+    function showToast(msg, type = 'ok') {
+      const root = document.getElementById('toastRoot');
+      const color = type === 'error' ? 'bg-red-600 border-red-400' : 'bg-emerald-600 border-emerald-400';
+      root.innerHTML = `<div class="${color} text-white text-xs font-semibold px-4 py-2 rounded-full border shadow-lg whitespace-nowrap">${msg}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
+    }
+
+    // Modal de confirmación (sin confirm/alert nativos)
+    function openConfirmModal(title, message, onConfirm) {
+      const html = `
+        <div class="fixed inset-0 bg-black/75 z-[70] flex items-center justify-center p-4" onclick="closeModal(event)">
+          <div class="bg-[#1a1d24] border border-[#2e3444] rounded-2xl p-5 w-full max-w-xs shadow-2xl" onclick="event.stopPropagation()">
+            <h3 class="text-base font-bold text-white mb-2">${title}</h3>
+            <p class="text-sm text-gray-300 mb-5">${message}</p>
+            <div class="flex gap-2.5">
+              <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-[#242833] border border-[#2e3444] text-sm font-semibold text-gray-200">Cancelar</button>
+              <button id="confirmYesBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-bold text-white">Eliminar</button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+      document.getElementById('confirmYesBtn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+
+    // Fórmulas exactas de cada día
+    function fieldCents(day, key) {
+      const f = FIELDS.find(x => x.key === key);
+      if (f.type === 'single') return day.data[key] || 0;
+      const arr = day.data[key] || [];
+      return arr.reduce((a, b) => a + b, 0);
+    }
+
+    function calcDay(day) {
+      const v = {};
+      FIELDS.forEach(f => v[f.key] = fieldCents(day, f.key));
+      // TOTAL = Taxímetro + FreeNow 9 + Uber + Cabify App + Cabify Efectivo
+      const total = v.taximetro + v.freenow9 + v.uber + v.cabifyApp + v.cabifyEfectivo;
+      // Resultado = (TOTAL / 2) - Visas - Uber - Cabify App - FreeNow App - FreeNow (Propina) - Uber (Propina) - Cabify (Propina)
+      const result = (total / 2)
+        - v.visas
+        - v.uber
+        - v.cabifyApp
+        - v.freenowApp
+        - v.freenowPropina
+        - v.uberPropina
+        - v.cabifyPropina;
+      return { values: v, total, result };
+    }
+
+    // Fórmula de gasolina (sin IVA): total = max(0, precio/L * litros - descuento)
+    function calcGas(entry) {
+      const liters = (entry.litersCenti || 0) / 100;
+      const pricePerLiter = (entry.pricePerLiterMilli || 0) / 1000;
+      const discount = (entry.discountCents || 0) / 100;
+
+      const gross = liters * pricePerLiter;
+      const total = Math.max(0, gross - discount);
+
+      return {
+        grossCents: Math.round(gross * 100),
+        discountCents: Math.round(discount * 100),
+        totalCents: Math.round(total * 100)
+      };
+    }
+
+    // Navegación
+    function switchTab(tab) {
+      currentTab = tab;
+      window.currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('text-amber-500');
+        b.classList.add('text-gray-400');
+      });
+      const navId = tab === 'dayDetail' ? 'nav-days' : 'nav-' + tab;
+      const activeBtn = document.getElementById(navId);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-gray-400');
+        activeBtn.classList.add('text-amber-500');
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =========================================
+    // CALENDARIO VISUAL MENSUAL (L-D)
+    // =========================================
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function openCalendarModal(mode, initialDate) {
+      calMode = mode;
+      const baseDate = initialDate || new Date().toISOString().slice(0, 10);
+      const [y, m] = baseDate.split('-').map(Number);
+      calViewYear = y || 2026;
+      calViewMonth = (m || 12) - 1;
+      calTempDate = baseDate;
+      if (mode === 'printA4') {
+        calTempA4Ids = [...a4SelectedIds];
+      }
+      renderCalendarModal();
+    }
+
+    function calPrevMonth() {
+      calViewMonth--;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      renderCalendarModal();
+    }
+
+    function calNextMonth() {
+      calViewMonth++;
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderCalendarModal();
+    }
+
+    function calSelectDate(iso) {
+      if (calMode === 'printA4') {
+        const existingDay = state.days.find(d => d.date === iso);
+        if (!existingDay) {
+          showToast('Este día no tiene ticket creado', 'error');
+          return;
+        }
+        const idx = calTempA4Ids.indexOf(existingDay.id);
+        if (idx !== -1) {
+          calTempA4Ids.splice(idx, 1);
+        } else {
+          if (calTempA4Ids.length >= MAX_A4_TICKETS) {
+            showToast(`Máximo ${MAX_A4_TICKETS} días por hoja A4`, 'error');
+            return;
+          }
+          calTempA4Ids.push(existingDay.id);
+        }
+        renderCalendarModal();
+        return;
+      }
+      calTempDate = iso;
+      renderCalendarModal();
+    }
+
+    function calConfirm() {
+      if (calMode === 'addDay') {
+        const existing = state.days.find(d => d.date === calTempDate);
+        if (existing) {
+          closeModal();
+          openDay(existing.id);
+          return;
+        }
+        const day = {
+          id: 'd_' + Date.now(),
+          date: calTempDate,
+          data: {
+            taximetro: 0,
+            uber: 0,
+            uberPropina: 0,
+            visas: [],
+            freenow9: [],
+            freenowApp: [],
+            freenowPropina: [],
+            cabifyApp: [],
+            cabifyEfectivo: [],
+            cabifyPropina: []
+          }
+        };
+        state.days.push(day);
+        state.days.sort((a, b) => a.date.localeCompare(b.date));
+        if (a4SelectedIds.length < MAX_A4_TICKETS) a4SelectedIds.push(day.id);
+        saveState();
+        closeModal();
+        openDay(day.id);
+        showToast('Día añadido');
+      } else if (calMode === 'print58') {
+        const existing = state.days.find(d => d.date === calTempDate);
+        if (!existing) {
+          showToast('Selecciona un día que tenga ticket', 'error');
+          return;
+        }
+        selectedDayId = existing.id;
+        closeModal();
+        render();
+      } else if (calMode === 'printA4') {
+        a4SelectedIds = [...calTempA4Ids];
+        closeModal();
+        render();
+      } else if (calMode === 'gasDate') {
+        gasDraft.date = calTempDate;
+        renderGasModal();
+      }
+    }
+
+    function renderCalendarModal() {
+      const firstDay = new Date(calViewYear, calViewMonth, 1);
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      // Lunes = 0 ... Domingo = 6
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      const dayDatesMap = {};
+      state.days.forEach(d => { dayDatesMap[d.date] = d; });
+
+      const gasDatesSet = new Set(state.gas.map(g => g.date));
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<div class="h-11"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calViewYear}-${pad2(calViewMonth + 1)}-${pad2(d)}`;
+        const ticketDay = dayDatesMap[iso];
+        const hasTicket = Boolean(ticketDay);
+        const hasGas = gasDatesSet.has(iso);
+
+        let cls = 'bg-[#242833] text-gray-200 border-[#2e3444]';
+        if (calMode === 'printA4') {
+          if (ticketDay && calTempA4Ids.includes(ticketDay.id)) {
+            cls = 'bg-amber-500 text-black border-amber-400 font-extrabold';
+          } else if (hasTicket) {
+            cls = 'bg-amber-500/15 text-amber-300 border-amber-500/40 font-bold';
+          } else {
+            cls = 'bg-[#151820] text-gray-600 border-[#232734]';
+          }
+        } else {
+          if (iso === calTempDate) {
+            cls = 'bg-amber-500 text-black border-amber-400 font-extrabold';
+          } else if (hasTicket && calMode !== 'gasDate') {
+            cls = 'bg-amber-500/15 text-amber-300 border-amber-500/40 font-bold';
+          }
+        }
+
+        const dot = (calMode === 'gasDate' ? hasGas : hasTicket)
+          ? `<span class="w-1.5 h-1.5 rounded-full ${((calMode === 'printA4' && ticketDay && calTempA4Ids.includes(ticketDay.id)) || (calMode !== 'printA4' && iso === calTempDate)) ? 'bg-black' : 'bg-amber-400'} mt-0.5"></span>`
+          : `<span class="w-1.5 h-1.5 mt-0.5"></span>`;
+
+        cells += `
+          <button onclick="calSelectDate('${iso}')" class="h-11 rounded-xl border flex flex-col items-center justify-center text-sm transition-colors ${cls}">
+            <span class="leading-none">${d}</span>
+            ${dot}
+          </button>`;
+      }
+
+      const titles = {
+        addDay: 'Seleccionar día',
+        print58: 'Elegir día (58 mm)',
+        printA4: 'Seleccionar días (A4)',
+        gasDate: 'Fecha del repostaje'
+      };
+
+      const subtitle = calMode === 'printA4'
+        ? `<div class="flex justify-between items-center text-xs mb-3 px-1">
+             <span class="text-gray-400">Pulsa los días con punto amarillo</span>
+             <span class="font-extrabold px-2.5 py-0.5 rounded-full ${calTempA4Ids.length >= MAX_A4_TICKETS ? 'bg-amber-500 text-black' : 'bg-[#242833] text-amber-400'}">${calTempA4Ids.length} / ${MAX_A4_TICKETS} seleccionados</span>
+           </div>`
+        : `<div class="text-xs text-gray-400 mb-3 px-1">Los días con punto amarillo ya tienen registro.</div>`;
+
+      const html = `
+        <div class="fixed inset-0 bg-black/80 z-[65] flex items-end justify-center" onclick="${calMode === 'gasDate' ? 'renderGasModal()' : 'closeModal(event)'}">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-4 border-t border-[#2e3444]" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-base font-bold text-white">${titles[calMode]}</h2>
+              <button onclick="${calMode === 'gasDate' ? 'renderGasModal()' : 'closeModal()'}" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
+            </div>
+            <div class="flex items-center justify-between bg-[#242833] border border-[#2e3444] rounded-xl px-2 py-2 mb-3">
+              <button onclick="calPrevMonth()" class="w-9 h-9 rounded-lg bg-[#1a1d24] border border-[#2e3444] text-white font-bold">‹</button>
+              <div class="text-sm font-bold text-white">${MONTH_NAMES[calViewMonth]} ${calViewYear}</div>
+              <button onclick="calNextMonth()" class="w-9 h-9 rounded-lg bg-[#1a1d24] border border-[#2e3444] text-white font-bold">›</button>
+            </div>
+            ${subtitle}
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-gray-400 mb-1.5">
+              ${WEEKDAYS_SHORT.map(w => `<div>${w}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+              ${cells}
+            </div>
+            <div class="flex gap-2.5 mt-4">
+              <button onclick="${calMode === 'gasDate' ? 'renderGasModal()' : 'closeModal()'}" class="flex-1 py-3 rounded-xl bg-[#242833] border border-[#2e3444] text-sm font-semibold text-gray-200">Cancelar</button>
+              <button onclick="calConfirm()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-sm font-bold">Establecer</button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    // =========================================
+    // PESTAÑA 1: DÍAS
+    // =========================================
+    function toggleDaysYear(y) {
+      daysExpandedYears[y] = !daysExpandedYears[y];
+      render();
+    }
+
+    function toggleDaysMonth(mk) {
+      daysExpandedMonths[mk] = !daysExpandedMonths[mk];
+      render();
+    }
+
+    function addNewDay() {
+      openCalendarModal('addDay', new Date().toISOString().slice(0, 10));
+    }
+
+    function openDay(id) {
+      selectedDayId = id;
+      switchTab('dayDetail');
+    }
+
+    function deleteDay(id, e) {
+      e.stopPropagation();
+      openConfirmModal('Eliminar día', '¿Seguro que deseas borrar este día y todos sus importes?', () => {
+        state.days = state.days.filter(d => d.id !== id);
+        a4SelectedIds = a4SelectedIds.filter(x => x !== id);
+        if (selectedDayId === id) selectedDayId = state.days.length ? state.days[0].id : null;
+        saveState();
+        render();
+        showToast('Día eliminado');
+      });
+    }
+
+    function openField(fieldKey) {
+      const day = state.days.find(d => d.id === selectedDayId);
+      if (!day) return;
+      const f = FIELDS.find(x => x.key === fieldKey);
+      if (f.type === 'single') {
+        openKeypadModal(f.label, day.data[fieldKey] || 0, 2, '€', (newCents) => {
+          day.data[fieldKey] = newCents;
+          saveState();
+          render();
+        });
+      } else {
+        openListModal(day, f);
+      }
+    }
+
+    function openListModal(day, field) {
+      const list = day.data[field.key] || [];
+      const sum = list.reduce((a, b) => a + b, 0);
+      const rows = list.length
+        ? list.map((c, idx) => `
+            <div class="bg-[#242833] border border-[#2e3444] rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <div class="text-base font-bold tabular-nums">${fmtEUR(c)}</div>
+              <div class="flex items-center gap-2">
+                <button onclick="editListItem('${field.key}', ${idx})" class="w-9 h-9 rounded-lg bg-[#1a1d24] border border-[#2e3444] flex items-center justify-center text-sm" title="Editar">✏️</button>
+                <button onclick="deleteListItem('${field.key}', ${idx})" class="w-9 h-9 rounded-lg bg-[#1a1d24] border border-[#2e3444] flex items-center justify-center text-sm" title="Eliminar">🗑️</button>
+              </div>
+            </div>`).join('')
+        : `<div class="text-center text-gray-400 text-sm py-8">Sin importes todavía.<br>Pulsa <b>+ Agregar monto</b>.</div>`;
+
+      const html = `
+        <div class="fixed inset-0 bg-black/75 z-50 flex items-end justify-center" onclick="closeModal(event)">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444] max-h-[88vh] flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-lg font-bold">${field.label}</h2>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
+            </div>
+            <div class="bg-[#242833] border border-[#2e3444] rounded-xl px-4 py-3 flex justify-between items-center mb-3">
+              <span class="text-xs text-gray-300 font-medium">Total acumulado (${list.length})</span>
+              <span class="text-xl font-extrabold text-amber-400 tabular-nums">${fmtEUR(sum)}</span>
+            </div>
+            <div class="space-y-2 overflow-y-auto flex-1 pr-0.5 max-h-[44vh]">${rows}</div>
+            <button onclick="addListItem('${field.key}')" class="mt-4 w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">
+              + Agregar monto
+            </button>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    function addListItem(fieldKey) {
+      const day = state.days.find(d => d.id === selectedDayId);
+      const field = FIELDS.find(x => x.key === fieldKey);
+      openKeypadModal('Nuevo: ' + field.label, 0, 2, '€', (newCents) => {
+        if (newCents > 0) {
+          day.data[fieldKey].push(newCents);
+          saveState();
+          render();
+        }
+        openListModal(day, field);
+      }, () => openListModal(day, field));
+    }
+
+    function editListItem(fieldKey, idx) {
+      const day = state.days.find(d => d.id === selectedDayId);
+      const field = FIELDS.find(x => x.key === fieldKey);
+      const current = day.data[fieldKey][idx];
+      openKeypadModal('Editar: ' + field.label, current, 2, '€', (newCents) => {
+        day.data[fieldKey][idx] = newCents;
+        saveState();
+        render();
+        openListModal(day, field);
+      }, () => openListModal(day, field));
+    }
+
+    function deleteListItem(fieldKey, idx) {
+      const day = state.days.find(d => d.id === selectedDayId);
+      const field = FIELDS.find(x => x.key === fieldKey);
+      day.data[fieldKey].splice(idx, 1);
+      saveState();
+      render();
+      openListModal(day, field);
+    }
+
+    // =========================================
+    // PESTAÑA 3: GASOLINA (Año -> 12 Meses -> Días)
+    // =========================================
+    let gasDraft = null;
+
+    function toggleGasYear(y) {
+      gasExpandedYears[y] = !gasExpandedYears[y];
+      render();
+    }
+
+    function toggleGasMonth(mk) {
+      gasExpandedMonths[mk] = !gasExpandedMonths[mk];
+      render();
+    }
+
+    function openGasModal(editId = null) {
+      if (editId) {
+        const existing = state.gas.find(g => g.id === editId);
+        gasDraft = existing ? { ...existing } : null;
+      } else {
+        gasDraft = {
+          id: null,
+          date: new Date().toISOString().slice(0, 10),
+          pricePerLiterMilli: 0,
+          litersCenti: 0,
+          discountCents: 0
+        };
+      }
+      renderGasModal();
+    }
+
+    function renderGasModal() {
+      const calc = calcGas(gasDraft);
+      const isEdit = Boolean(gasDraft.id);
+      const html = `
+        <div class="fixed inset-0 bg-black/75 z-50 flex items-end justify-center" onclick="closeModal(event)">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444] max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-bold">${isEdit ? 'Editar repostaje' : 'Nuevo repostaje'}</h2>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
+            </div>
+
+            <div class="space-y-3">
+              <button onclick="openCalendarModal('gasDate', gasDraft.date)" class="w-full text-left bg-[#242833] border border-[#2e3444] rounded-xl px-3.5 py-3 flex justify-between items-center">
+                <div>
+                  <div class="text-[11px] text-gray-400">Fecha</div>
+                  <div class="text-sm font-bold text-amber-400 capitalize mt-0.5">${fmtDateLong(gasDraft.date)}</div>
+                </div>
+                <span class="text-lg">📅</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="editGasField('price')" class="text-left bg-[#242833] border border-[#2e3444] rounded-xl p-3">
+                  <div class="text-[11px] text-gray-400">Precio / Litro</div>
+                  <div class="text-lg font-bold tabular-nums mt-0.5">${fmtPricePerLiter(gasDraft.pricePerLiterMilli)}</div>
+                </button>
+                <button onclick="editGasField('liters')" class="text-left bg-[#242833] border border-[#2e3444] rounded-xl p-3">
+                  <div class="text-[11px] text-gray-400">Litros</div>
+                  <div class="text-lg font-bold tabular-nums mt-0.5">${fmtLiters(gasDraft.litersCenti)}</div>
+                </button>
+              </div>
+
+              <button onclick="editGasField('discount')" class="w-full flex justify-between items-center bg-[#242833] border border-[#2e3444] rounded-xl px-3.5 py-3">
+                <div class="text-left">
+                  <div class="text-xs font-medium text-gray-200">Descuento (€)</div>
+                  <div class="text-[11px] text-gray-400">Opcional</div>
+                </div>
+                <div class="text-lg font-bold tabular-nums text-emerald-400">-${fmtEUR(gasDraft.discountCents)}</div>
+              </button>
+
+              <!-- Desglose en vivo -->
+              <div class="bg-[#242833] border border-[#2e3444] rounded-xl p-3.5 space-y-1.5 text-sm">
+                <div class="flex justify-between text-gray-300">
+                  <span>Importe (precio × litros)</span>
+                  <span class="tabular-nums">${fmtEUR(calc.grossCents)}</span>
+                </div>
+                <div class="flex justify-between text-emerald-400">
+                  <span>Descuento</span>
+                  <span class="tabular-nums">-${fmtEUR(calc.discountCents)}</span>
+                </div>
+                <div class="flex justify-between text-base font-extrabold text-amber-400 border-t border-[#2e3444] pt-2 mt-1">
+                  <span>TOTAL</span>
+                  <span class="tabular-nums">${fmtEUR(calc.totalCents)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2.5 mt-4">
+              <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-[#242833] border border-[#2e3444] font-semibold text-sm">Cancelar</button>
+              <button onclick="saveGasEntry()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">Guardar</button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    function editGasField(which) {
+      if (which === 'price') {
+        openKeypadModal('Precio por litro (€/L)', gasDraft.pricePerLiterMilli, 3, '€/L', (val) => {
+          gasDraft.pricePerLiterMilli = val;
+          renderGasModal();
+        }, renderGasModal);
+      } else if (which === 'liters') {
+        openKeypadModal('Litros (L)', gasDraft.litersCenti, 2, 'L', (val) => {
+          gasDraft.litersCenti = val;
+          renderGasModal();
+        }, renderGasModal);
+      } else if (which === 'discount') {
+        openKeypadModal('Descuento (€)', gasDraft.discountCents, 2, '€', (val) => {
+          gasDraft.discountCents = val;
+          renderGasModal();
+        }, renderGasModal);
+      }
+    }
+
+    function saveGasEntry() {
+      if (!gasDraft.date || gasDraft.litersCenti <= 0 || gasDraft.pricePerLiterMilli <= 0) {
+        showToast('Introduce precio y litros mayores que 0', 'error');
+        return;
+      }
+      if (gasDraft.id) {
+        const idx = state.gas.findIndex(g => g.id === gasDraft.id);
+        if (idx !== -1) state.gas[idx] = { ...gasDraft };
+        showToast('Repostaje actualizado');
+      } else {
+        state.gas.push({ ...gasDraft, id: 'g_' + Date.now() });
+        showToast('Repostaje guardado');
+      }
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deleteGasEntry(id) {
+      openConfirmModal('Eliminar repostaje', '¿Seguro que deseas borrar este registro de gasolina?', () => {
+        state.gas = state.gas.filter(g => g.id !== id);
+        saveState();
+        render();
+        showToast('Repostaje eliminado');
+      });
+    }
+
+    // =========================================
+    // TECLADO NUMÉRICO ESTILO DATÁFONO
+    // =========================================
+    let kpDigits = '';
+    let kpDecimals = 2;
+    let kpUnit = '€';
+    let kpOnSave = null;
+    let kpOnCancel = null;
+
+    function formatKeypadValue(rawDigits, decimals, unit) {
+      const n = rawDigits ? parseInt(rawDigits, 10) : 0;
+      const val = n / Math.pow(10, decimals);
+      return val.toLocaleString('es-ES', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }) + (unit ? ' ' + unit : '');
+    }
+
+    function openKeypadModal(title, initialInt, decimals, unit, onSave, onCancel) {
+      kpDigits = initialInt > 0 ? String(initialInt) : '';
+      kpDecimals = decimals;
+      kpUnit = unit;
+      kpOnSave = onSave;
+      kpOnCancel = onCancel || null;
+
+      const html = `
+        <div class="fixed inset-0 bg-black/80 z-[60] flex items-end justify-center" onclick="kpCancel()">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-4 border-t border-[#2e3444]" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-base font-bold text-white">${title}</h2>
+              <button onclick="kpCancel()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
+            </div>
+            <div id="kpDisplay" class="bg-[#0f1115] border border-[#2e3444] rounded-xl px-4 py-3.5 text-right text-3xl font-extrabold tabular-nums text-amber-400 mb-3">
+              ${formatKeypadValue(kpDigits, kpDecimals, kpUnit)}
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${['1','2','3','4','5','6','7','8','9'].map(d =>
+                `<button onclick="kpPress('${d}')" class="py-3.5 rounded-xl bg-[#242833] active:bg-[#323848] border border-[#2e3444] text-xl font-bold text-white">${d}</button>`
+              ).join('')}
+              <button onclick="kpClear()" class="py-3.5 rounded-xl bg-[#242833] active:bg-[#323848] border border-[#2e3444] text-base font-bold text-red-400">C</button>
+              <button onclick="kpPress('0')" class="py-3.5 rounded-xl bg-[#242833] active:bg-[#323848] border border-[#2e3444] text-xl font-bold text-white">0</button>
+              <button onclick="kpBack()" class="py-3.5 rounded-xl bg-[#242833] active:bg-[#323848] border border-[#2e3444] text-lg font-bold text-gray-200">⌫</button>
+            </div>
+            <button onclick="kpSave()" class="mt-3 w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-base">
+              Aceptar
+            </button>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    function kpUpdate() {
+      const el = document.getElementById('kpDisplay');
+      if (el) el.textContent = formatKeypadValue(kpDigits, kpDecimals, kpUnit);
+    }
+    function kpPress(d) {
+      if (kpDigits.length >= 9) return;
+      if (kpDigits === '' && d === '0') return;
+      kpDigits += d;
+      kpUpdate();
+    }
+    function kpBack() {
+      kpDigits = kpDigits.slice(0, -1);
+      kpUpdate();
+    }
+    function kpClear() {
+      kpDigits = '';
+      kpUpdate();
+    }
+    function kpSave() {
+      const val = kpDigits ? parseInt(kpDigits, 10) : 0;
+      const fn = kpOnSave;
+      closeModal();
+      if (fn) fn(val);
+    }
+    function kpCancel() {
+      const fn = kpOnCancel;
+      closeModal();
+      if (fn) fn();
+    }
+
+    // =========================================
+    // IMPRESIÓN (58mm y A4 2x2)
+    // =========================================
+    function setPrintFormat(fmt) {
+      printFormat = fmt;
+      applyPrintPageMode();
+      render();
+    }
+
+    function triggerPrint() {
+      if (!state.days.length) {
+        showToast('Crea primero un día para poder imprimir', 'error');
+        return;
+      }
+      if (printFormat === 'a4' && !a4SelectedIds.length) {
+        showToast('Selecciona al menos un día en el calendario', 'error');
+        return;
+      }
+      applyPrintPageMode();
+      // Pequeña pausa para que el navegador aplique @page y los estilos de impresión
+      setTimeout(() => {
+        try {
+          window.focus();
+          window.print();
+        } catch (e) {
+          showToast('No se pudo abrir el diálogo de impresión', 'error');
+        }
+      }, 150);
+    }
+
+    function applyPrintPageMode() {
+      document.body.classList.toggle('print-mode-a4', printFormat === 'a4');
+      document.body.classList.toggle('print-mode-58', printFormat !== 'a4');
+      const styleEl = document.getElementById('dynamicPageStyle');
+      if (styleEl) {
+        styleEl.textContent = printFormat === 'a4'
+          ? '@page { size: A4 portrait; margin: 0; }'
+          : '@page { size: 58mm 96mm; margin: 0; }';
+      }
+    }
+
+    function scaleA4Preview() {
+      const outer = document.querySelector('.a4-preview-outer');
+      const sheet = document.querySelector('.a4-sheet');
+      if (!outer || !sheet) return;
+      const availW = outer.clientWidth;
+      const sheetW = sheet.offsetWidth;
+      if (!sheetW) return;
+      const scale = Math.min(1, availW / sheetW);
+      sheet.style.transform = `scale(${scale})`;
+      outer.style.height = `${Math.ceil(sheet.offsetHeight * scale + 12)}px`;
+    }
+
+    function renderTicketHTML(day) {
+      const { values, total, result } = calcDay(day);
+      const rows = FIELDS.map(f => {
+        const match = f.label.match(/^(.*?)\s*(\(.*\))$/);
+        const labelHTML = match
+          ? `<span class="lbl">${match[1]}<span class="lbl-sub">${match[2]}</span></span>`
+          : `<span class="lbl">${f.label}</span>`;
+        return `
+        <div class="t-row">
+          ${labelHTML}
+          <span class="amt">${fmtEUR(values[f.key])}</span>
+        </div>`;
+      }).join('');
+      return `
+        <div class="ticket-58">
+          <div class="t-date">${fmtDateLong(day.date)}</div>
+          <div class="t-rows">${rows}</div>
+          <div class="t-total">
+            <span>TOTAL</span>
+            <span>${fmtEUR(total)}</span>
+          </div>
+          <div class="t-result">${fmtRoundTicketEUR(result)}</div>
+        </div>`;
+    }
+
+    // =========================================
+    // MODALES DEL MENÚ (Cuenta, Respaldo)
+    // =========================================
+    function openAccountModal() {
+      const authInfo = window.__getAuthInfo ? window.__getAuthInfo() : { user: null, syncStatus: 'Modo local', hasFirebaseConfig: false };
+      const isSignedIn = Boolean(authInfo.user);
+      const savedConfig = (() => { try { return localStorage.getItem('tickets_taxi_fb_config') || ''; } catch (e) { return ''; } })();
+      const html = `
+        <div class="fixed inset-0 bg-black/75 z-50 flex items-end justify-center" onclick="closeModal(event)">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444] max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-bold text-white">Cuenta y Sincronización</h2>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
+            </div>
+            <div class="bg-[#242833] border border-[#2e3444] rounded-xl p-4 mb-4">
+              <div class="text-xs text-gray-400">Estado actual</div>
+              <div class="text-sm font-bold ${isSignedIn ? 'text-emerald-400' : 'text-amber-400'} mt-1">${authInfo.syncStatus}</div>
+              ${!authInfo.hasFirebaseConfig ? `<p class="text-[11px] text-gray-400 mt-2">Pega abajo tu objeto JSON de Firebase (el mismo que usaste en tu otra app del taxi) para activar el inicio de sesión con Google y la sincronización en tiempo real entre todos tus móviles.</p>` : ''}
+            </div>
+            ${isSignedIn
+              ? `<button onclick="window.__googleLogout(); closeModal();" class="w-full py-3 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 font-bold text-sm">Cerrar sesión</button>`
+              : `<button onclick="window.__googleLogin(); closeModal();" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">Iniciar sesión con Google</button>`
+            }
+            <div class="mt-4 pt-4 border-t border-[#2e3444]">
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Configuración Firebase (JSON)</label>
+              <textarea id="fbConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-[#0f1115] border border-[#2e3444] rounded-xl p-3 text-xs text-gray-200 font-mono">${savedConfig}</textarea>
+              <button onclick="window.__saveFirebaseConfig(document.getElementById('fbConfigInput').value)" class="mt-2 w-full py-2.5 rounded-xl bg-[#242833] border border-[#2e3444] text-xs font-bold text-amber-400">
+                Guardar configuración y recargar
+              </button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    function openBackupModal() {
+      const html = `
+        <div class="fixed inset-0 bg-black/75 z-50 flex items-end justify-center" onclick="closeModal(event)">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444]" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-bold text-white">Copia de seguridad</h2>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">Exporta todos tus días y repostajes a un archivo JSON o restaura una copia anterior.</p>
+            <div class="space-y-2.5">
+              <button onclick="exportBackup()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">
+                ⬇️ Exportar copia (.json)
+              </button>
+              <label class="w-full py-3 rounded-xl bg-[#242833] border border-[#2e3444] text-white font-semibold text-sm flex items-center justify-center cursor-pointer">
+                ⬆️ Importar copia (.json)
+                <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    function exportBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `respaldo-tickets-taxi-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('Copia exportada');
+      } catch (e) {
+        showToast('Error al exportar', 'error');
+      }
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.days)) throw new Error('Formato inválido');
+          state = {
+            settings: parsed.settings || {},
+            days: parsed.days,
+            gas: Array.isArray(parsed.gas) ? parsed.gas : []
+          };
+          saveState();
+          closeModal();
+          render();
+          showToast('Copia restaurada');
+        } catch (e) {
+          showToast('Archivo JSON no válido', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function render() {
+      const title = document.getElementById('headerTitle');
+      const action = document.getElementById('headerAction');
+      const app = document.getElementById('app');
+
+      // 1. DÍAS (Año -> 12 Meses -> Días, más reciente arriba dentro de cada mes)
+      if (currentTab === 'days') {
+        title.textContent = 'Días';
+        action.innerHTML = `<button onclick="addNewDay()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-3.5 py-2 rounded-xl">+ Día</button>`;
+
+        // Agrupar años presentes (siempre incluye 2026)
+        const yearsSet = new Set([2026]);
+        state.days.forEach(d => {
+          const y = parseInt((d.date || '').slice(0, 4), 10);
+          if (y) yearsSet.add(y);
+        });
+        const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+
+        app.innerHTML = `<div class="space-y-3">` + sortedYears.map(year => {
+          const yearItems = state.days.filter(d => (d.date || '').startsWith(String(year)));
+          let yearTotalCents = 0;
+          let yearResultCents = 0;
+          yearItems.forEach(d => {
+            const c = calcDay(d);
+            yearTotalCents += c.total;
+            yearResultCents += c.result;
+          });
+          const yrClass = yearResultCents >= 0 ? 'text-emerald-400' : 'text-red-400';
+          const isYearOpen = Boolean(daysExpandedYears[year]);
+
+          const monthsHTML = isYearOpen ? `<div class="mt-2 space-y-1.5 pl-2">` + MONTH_NAMES.map((mName, mIdx) => {
+            const mk = `${year}-${pad2(mIdx + 1)}`;
+            const monthItems = yearItems
+              .filter(d => (d.date || '').startsWith(mk))
+              .sort((a, b) => a.date.localeCompare(b.date));
+
+            let mTotalCents = 0;
+            let mResultCents = 0;
+            monthItems.forEach(d => {
+              const c = calcDay(d);
+              mTotalCents += c.total;
+              mResultCents += c.result;
+            });
+            const mrClass = mResultCents >= 0 ? 'text-emerald-400' : 'text-red-400';
+            const isMonthOpen = Boolean(daysExpandedMonths[mk]);
+
+            // Numerar desde el más viejo (Día 1) y mostrar el más reciente arriba
+            const numberedMonthItems = monthItems.map((d, idx) => ({ day: d, num: idx + 1 })).reverse();
+
+            const daysHTML = isMonthOpen ? (
+              numberedMonthItems.length
+                ? `<div class="mt-1.5 space-y-1.5 pl-2">` + numberedMonthItems.map(({ day: d, num }) => {
+                    const { total, result } = calcDay(d);
+                    const rClass = result >= 0 ? 'text-emerald-400' : 'text-red-400';
+                    return `
+                      <div onclick="openDay('${d.id}')" class="bg-[#151820] border border-[#2e3444] active:bg-[#242833] rounded-xl p-3 flex items-center justify-between gap-2 cursor-pointer">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-white truncate">Día ${num} · <span class="capitalize font-medium text-gray-300">${fmtDateLong(d.date)}</span></div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <div class="text-right tabular-nums">
+                            <div class="font-bold text-xs text-white">${fmtEUR(total)}</div>
+                            <div class="font-extrabold text-xs ${rClass}">${fmtRoundEUR(result)}</div>
+                          </div>
+                          <button onclick="deleteDay('${d.id}', event)" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] flex items-center justify-center text-xs" title="Eliminar día">🗑️</button>
+                        </div>
+                      </div>`;
+                  }).join('') + `</div>`
+                : `<div class="text-[11px] text-gray-500 italic pl-4 py-2">Sin días en ${mName}.</div>`
+            ) : '';
+
+            return `
+              <div>
+                <button onclick="toggleDaysMonth('${mk}')" class="w-full bg-[#1a1d24] border border-[#2e3444] rounded-xl px-3.5 py-2.5 flex items-center justify-between text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400">${isMonthOpen ? '▾' : '▸'}</span>
+                    <span class="text-sm font-semibold text-white">${mName}</span>
+                    ${monthItems.length ? `<span class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-full font-bold">${monthItems.length}</span>` : ''}
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <div class="text-xs font-bold text-white">${fmtEUR(mTotalCents)}</div>
+                    <div class="text-[11px] font-extrabold ${mrClass}">${fmtRoundEUR(mResultCents)}</div>
+                  </div>
+                </button>
+                ${daysHTML}
+              </div>`;
+          }).join('') + `</div>` : '';
+
+          return `
+            <section>
+              <button onclick="toggleDaysYear(${year})" class="w-full bg-[#242833] border border-[#2e3444] rounded-2xl px-4 py-3.5 flex items-center justify-between text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-sm text-amber-400 font-bold">${isYearOpen ? '▾' : '▸'}</span>
+                  <span class="text-base font-extrabold text-white">${year}</span>
+                  ${yearItems.length ? `<span class="text-[11px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-bold">${yearItems.length} ${yearItems.length === 1 ? 'día' : 'días'}</span>` : ''}
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="text-sm font-bold text-white">${fmtEUR(yearTotalCents)}</div>
+                  <div class="text-xs font-extrabold ${yrClass}">${fmtRoundEUR(yearResultCents)}</div>
+                </div>
+              </button>
+              ${monthsHTML}
+            </section>`;
+        }).join('') + `</div>`;
+      }
+
+      // 1b. DETALLE DEL DÍA
+      else if (currentTab === 'dayDetail') {
+        const day = state.days.find(d => d.id === selectedDayId);
+        if (!day) { switchTab('days'); return; }
+        const { values, total, result } = calcDay(day);
+        const rClass = result >= 0 ? 'text-emerald-400' : 'text-red-400';
+        title.textContent = day.date;
+        action.innerHTML = `<button onclick="switchTab('days')" class="bg-[#242833] border border-[#2e3444] text-gray-200 font-semibold text-xs px-3 py-2 rounded-xl">← Volver</button>`;
+
+        app.innerHTML = `
+          <div class="text-xs font-medium text-amber-400 capitalize mb-3 px-1">${fmtDateLong(day.date)}</div>
+          <div class="space-y-2">
+            ${FIELDS.map(f => {
+              const count = f.type === 'list' ? (day.data[f.key] || []).length : 0;
+              const sub = f.type === 'list'
+                ? `${count} importe${count === 1 ? '' : 's'} · Lista sumable`
+                : 'Monto único';
+              return `
+                <div onclick="openField('${f.key}')" class="bg-[#1a1d24] border border-[#2e3444] active:bg-[#242833] rounded-xl px-4 py-3 flex justify-between items-center cursor-pointer">
+                  <div>
+                    <div class="text-sm font-semibold text-white">${f.label}</div>
+                    <div class="text-[11px] text-gray-400 mt-0.5">${sub}</div>
+                  </div>
+                  <div class="text-base font-bold tabular-nums text-white">${fmtEUR(values[f.key])}</div>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <div class="bg-[#242833] border border-[#2e3444] rounded-2xl p-4 mt-4 space-y-2">
+            <div class="flex justify-between items-center text-sm font-bold text-gray-200">
+              <span>TOTAL</span>
+              <span class="tabular-nums">${fmtEUR(total)}</span>
+            </div>
+            <div class="flex justify-between items-center text-lg font-extrabold border-t border-[#2e3444] pt-2">
+              <span>Resultado</span>
+              <span class="tabular-nums ${rClass}">${fmtRoundEUR(result)}</span>
+            </div>
+          </div>
+          <button onclick="selectedDayId='${day.id}';switchTab('print')" class="mt-4 w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">
+            🖨️ Ver / Imprimir ticket
+          </button>`;
+      }
+
+      // 2. IMPRIMIR (58mm y A4 con calendario)
+      else if (currentTab === 'print') {
+        title.textContent = 'Imprimir';
+        action.innerHTML = `<button onclick="triggerPrint()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-3.5 py-2 rounded-xl">🖨️ Imprimir</button>`;
+        if (!state.days.length) {
+          app.innerHTML = `<p class="text-center text-gray-400 py-16 text-sm">Crea primero un día para poder imprimir.</p>`;
+          return;
+        }
+
+        const switcher = `
+          <div class="no-print bg-[#1a1d24] border border-[#2e3444] rounded-xl p-1 grid grid-cols-2 gap-1 mb-4">
+            <button onclick="setPrintFormat('58mm')" class="py-2 rounded-lg text-xs font-bold transition-colors ${printFormat === '58mm' ? 'bg-amber-500 text-black' : 'text-gray-400'}">
+              58 mm (Térmica)
+            </button>
+            <button onclick="setPrintFormat('a4')" class="py-2 rounded-lg text-xs font-bold transition-colors ${printFormat === 'a4' ? 'bg-amber-500 text-black' : 'text-gray-400'}">
+              A4 (4 días)
+            </button>
+          </div>`;
+
+        if (printFormat === '58mm') {
+          const day = state.days.find(d => d.id === selectedDayId) || state.days[state.days.length - 1];
+          selectedDayId = day.id;
+          app.innerHTML = switcher + `
+            <div class="no-print mb-4">
+              <button onclick="openCalendarModal('print58', '${day.date}')" class="w-full bg-[#1a1d24] border border-[#2e3444] rounded-xl px-4 py-3 flex justify-between items-center text-left">
+                <div>
+                  <div class="text-[11px] text-gray-400">Día seleccionado</div>
+                  <div class="text-sm font-bold text-amber-400 capitalize">${fmtDateLong(day.date)}</div>
+                </div>
+                <span class="text-lg">📅</span>
+              </button>
+            </div>
+            <div class="ticket-wrap flex justify-center py-2">
+              ${renderTicketHTML(day)}
+            </div>`;
+        } else {
+          // Modo A4: hasta 4 días por hoja (2 columnas x 2 filas) seleccionados con calendario
+          const selectedDays = a4SelectedIds
+            .map(id => state.days.find(d => d.id === id))
+            .filter(Boolean);
+
+          const selectorBar = `
+            <div class="no-print mb-3">
+              <button onclick="openCalendarModal('printA4', '${(selectedDays[0] && selectedDays[0].date) || '2026-12-01'}')" class="w-full bg-[#1a1d24] border border-[#2e3444] rounded-xl px-4 py-3 flex justify-between items-center">
+                <div class="text-left">
+                  <div class="text-xs font-bold text-white">Seleccionar días en calendario</div>
+                  <div class="text-[11px] text-gray-400 mt-0.5">Máximo ${MAX_A4_TICKETS} tickets centrados en cuadrícula 2×2</div>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${a4SelectedIds.length >= MAX_A4_TICKETS ? 'bg-amber-500 text-black' : 'bg-[#242833] text-amber-400'}">
+                  ${a4SelectedIds.length} / ${MAX_A4_TICKETS}
+                </span>
+              </button>
+            </div>`;
+
+          const sheetCells = selectedDays.map(d => `<div class="ticket-cut-cell">${renderTicketHTML(d)}</div>`).join('');
+          app.innerHTML = switcher + selectorBar + `
+            <div class="a4-preview-outer">
+              <div class="a4-sheet">
+                ${sheetCells || '<div style="grid-column:1 / -1;text-align:center;color:#666;font-size:16px;">Pulsa "Seleccionar días en calendario" para generar la vista A4</div>'}
+              </div>
+            </div>
+            <p class="no-print text-center text-[11px] text-gray-400 mt-1">
+              Hoja A4 (210 × 297 mm) · Cuadrícula 2 × 2 de tickets de 58 mm con borde discontinuo de corte.
+            </p>`;
+
+          requestAnimationFrame(scaleA4Preview);
+        }
+      }
+
+      // 3. GASOLINA (Año -> 12 Meses -> Días)
+      else if (currentTab === 'gas') {
+        title.textContent = 'Gasolina';
+        action.innerHTML = `<button onclick="openGasModal()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-3.5 py-2 rounded-xl">+ Repostaje</button>`;
+
+        // Agrupar años presentes (siempre incluye 2026)
+        const yearsSet = new Set([2026]);
+        state.gas.forEach(g => {
+          const y = parseInt((g.date || '').slice(0, 4), 10);
+          if (y) yearsSet.add(y);
+        });
+        const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+
+        app.innerHTML = `<div class="space-y-3">` + sortedYears.map(year => {
+          const yearItems = state.gas.filter(g => (g.date || '').startsWith(String(year)));
+          let yearTotalCents = 0;
+          let yearLitersCenti = 0;
+          yearItems.forEach(it => {
+            yearTotalCents += calcGas(it).totalCents;
+            yearLitersCenti += (it.litersCenti || 0);
+          });
+          const isYearOpen = Boolean(gasExpandedYears[year]);
+
+          const monthsHTML = isYearOpen ? `<div class="mt-2 space-y-1.5 pl-2">` + MONTH_NAMES.map((mName, mIdx) => {
+            const mk = `${year}-${pad2(mIdx + 1)}`;
+            const monthItems = yearItems
+              .filter(g => (g.date || '').startsWith(mk))
+              .sort((a, b) => b.date.localeCompare(a.date));
+
+            let mTotalCents = 0;
+            let mLitersCenti = 0;
+            monthItems.forEach(it => {
+              mTotalCents += calcGas(it).totalCents;
+              mLitersCenti += (it.litersCenti || 0);
+            });
+            const isMonthOpen = Boolean(gasExpandedMonths[mk]);
+
+            const daysHTML = isMonthOpen ? (
+              monthItems.length
+                ? `<div class="mt-1.5 space-y-1.5 pl-2">` + monthItems.map(it => {
+                    const c = calcGas(it);
+                    return `
+                      <div class="bg-[#151820] border border-[#2e3444] rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold text-white capitalize truncate">${fmtDateLong(it.date)}</div>
+                          <div class="text-[11px] text-gray-400 tabular-nums mt-0.5">
+                            ${fmtLiters(it.litersCenti)} × ${fmtPricePerLiter(it.pricePerLiterMilli)}
+                            ${it.discountCents > 0 ? `<span class="text-emerald-400"> · Dto -${fmtEUR(it.discountCents)}</span>` : ''}
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <div class="text-right tabular-nums mr-1">
+                            <div class="font-extrabold text-xs text-amber-400">${fmtEUR(c.totalCents)}</div>
+                            <div class="text-[10px] text-gray-400">${fmtLiters(it.litersCenti)}</div>
+                          </div>
+                          <button onclick="openGasModal('${it.id}')" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] flex items-center justify-center text-xs" title="Editar">✏️</button>
+                          <button onclick="deleteGasEntry('${it.id}')" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] flex items-center justify-center text-xs" title="Eliminar">🗑️</button>
+                        </div>
+                      </div>`;
+                  }).join('') + `</div>`
+                : `<div class="text-[11px] text-gray-500 italic pl-4 py-2">Sin repostajes en ${mName}.</div>`
+            ) : '';
+
+            return `
+              <div>
+                <button onclick="toggleGasMonth('${mk}')" class="w-full bg-[#1a1d24] border border-[#2e3444] rounded-xl px-3.5 py-2.5 flex items-center justify-between text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400">${isMonthOpen ? '▾' : '▸'}</span>
+                    <span class="text-sm font-semibold text-white">${mName}</span>
+                    ${monthItems.length ? `<span class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-full font-bold">${monthItems.length}</span>` : ''}
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <span class="text-xs font-bold text-amber-400">${fmtEUR(mTotalCents)}</span>
+                    <span class="text-[11px] text-gray-400 ml-2">${fmtLiters(mLitersCenti)}</span>
+                  </div>
+                </button>
+                ${daysHTML}
+              </div>`;
+          }).join('') + `</div>` : '';
+
+          return `
+            <section>
+              <button onclick="toggleGasYear(${year})" class="w-full bg-[#242833] border border-[#2e3444] rounded-2xl px-4 py-3.5 flex items-center justify-between text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-sm text-amber-400 font-bold">${isYearOpen ? '▾' : '▸'}</span>
+                  <span class="text-base font-extrabold text-white">${year}</span>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="text-sm font-extrabold text-amber-400">${fmtEUR(yearTotalCents)}</div>
+                  <div class="text-[11px] text-gray-300 font-semibold">${fmtLiters(yearLitersCenti)}</div>
+                </div>
+              </button>
+              ${monthsHTML}
+            </section>`;
+        }).join('') + `</div>`;
+      }
+
+      // 4. MENÚ (Todas las opciones cerradas en filas clicables)
+      else if (currentTab === 'menu') {
+        title.textContent = 'Menú';
+        action.innerHTML = '';
+        const authInfo = window.__getAuthInfo ? window.__getAuthInfo() : { user: null, syncStatus: 'Modo local' };
+        app.innerHTML = `
+          <div class="space-y-2.5">
+            <button onclick="openAccountModal()" class="w-full bg-[#1a1d24] border border-[#2e3444] active:bg-[#242833] rounded-2xl px-4 py-3.5 flex items-center justify-between text-left">
+              <div>
+                <div class="text-sm font-bold text-white">Cuenta y Sincronización (Google)</div>
+                <div class="text-[11px] ${authInfo.user ? 'text-emerald-400' : 'text-gray-400'} mt-0.5">${authInfo.syncStatus}</div>
+              </div>
+              <span class="text-gray-400 text-lg">›</span>
+            </button>
+
+            <button onclick="openBackupModal()" class="w-full bg-[#1a1d24] border border-[#2e3444] active:bg-[#242833] rounded-2xl px-4 py-3.5 flex items-center justify-between text-left">
+              <div>
+                <div class="text-sm font-bold text-white">Copia de seguridad</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">Exportar o importar respaldo (.json)</div>
+              </div>
+              <span class="text-gray-400 text-lg">›</span>
+            </button>
+          </div>`;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 'print' && printFormat === 'a4') scaleA4Preview();
+    });
+
+    // Inicio
+    applyPrintPageMode();
+    render();
+  </script>
+</body>
+</html>
