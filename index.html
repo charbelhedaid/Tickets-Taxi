@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Tickets Taxi 58mm</title>
-  <!-- Icono y Manifest PWA inline (permite instalarla en Android/iOS desde un solo archivo) -->
+  <!-- Icono y Manifest PWA -->
   <link id="pwaIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f1115'/%3E%3Crect x='36' y='36' width='440' height='440' rx='84' fill='%23f59e0b'/%3E%3Ctext x='256' y='330' font-family='Arial,sans-serif' font-size='260' text-anchor='middle' fill='%230f1115'%3E%F0%9F%9A%95%3C/text%3E%3C/svg%3E" />
   <link id="pwaAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f1115'/%3E%3Crect x='36' y='36' width='440' height='440' rx='84' fill='%23f59e0b'/%3E%3Ctext x='256' y='330' font-family='Arial,sans-serif' font-size='260' text-anchor='middle' fill='%230f1115'%3E%F0%9F%9A%95%3C/text%3E%3C/svg%3E" />
-    <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
@@ -1237,31 +1237,52 @@
     // =========================================
     function openAccountModal() {
       const authInfo = window.__getAuthInfo ? window.__getAuthInfo() : { user: null, syncStatus: 'Modo local', hasFirebaseConfig: false };
-      const isSignedIn = Boolean(authInfo.user);
-      const savedConfig = (() => { try { return localStorage.getItem('tickets_taxi_fb_config') || ''; } catch (e) { return ''; } })();
-      const html = `
-        <div class="fixed inset-0 bg-black/75 z-50 flex items-end justify-center" onclick="closeModal(event)">
-          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444] max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center mb-4">
-              <h2 class="text-lg font-bold text-white">Cuenta y Sincronización</h2>
-              <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
-            </div>
-            <div class="bg-[#242833] border border-[#2e3444] rounded-xl p-4 mb-4">
-              <div class="text-xs text-gray-400">Estado actual</div>
-              <div class="text-sm font-bold ${isSignedIn ? 'text-emerald-400' : 'text-amber-400'} mt-1">${authInfo.syncStatus}</div>
-              ${!authInfo.hasFirebaseConfig ? `<p class="text-[11px] text-gray-400 mt-2">Pega abajo tu objeto JSON de Firebase (el mismo que usaste en tu otra app del taxi) para activar el inicio de sesión con Google y la sincronización en tiempo real entre todos tus móviles.</p>` : ''}
-            </div>
-            ${isSignedIn
-              ? `<button onclick="window.__googleLogout(); closeModal();" class="w-full py-3 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 font-bold text-sm">Cerrar sesión</button>`
-              : `<button onclick="window.__googleLogin(); closeModal();" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">Iniciar sesión con Google</button>`
+      const user = authInfo.user;
+      const isSignedIn = Boolean(user);
+
+      const userCard = isSignedIn
+        ? `
+          <div class="bg-[#242833] border border-[#2e3444] rounded-2xl p-3.5 flex items-center gap-3.5 mb-3">
+            ${user.photoURL
+              ? `<img src="${user.photoURL}" alt="Foto" class="w-12 h-12 rounded-full object-cover border border-[#2e3444] shrink-0" />`
+              : `<div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-extrabold shrink-0">${((user.displayName || user.email || 'G')[0]).toUpperCase()}</div>`
             }
-            <div class="mt-4 pt-4 border-t border-[#2e3444]">
-              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Configuración Firebase (JSON)</label>
-              <textarea id="fbConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-[#0f1115] border border-[#2e3444] rounded-xl p-3 text-xs text-gray-200 font-mono">${savedConfig}</textarea>
-              <button onclick="window.__saveFirebaseConfig(document.getElementById('fbConfigInput').value)" class="mt-2 w-full py-2.5 rounded-xl bg-[#242833] border border-[#2e3444] text-xs font-bold text-amber-400">
-                Guardar configuración y recargar
-              </button>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-white truncate">${user.displayName || 'Usuario Google'}</div>
+              <div class="text-xs text-gray-400 truncate">${user.email || ''}</div>
             </div>
+          </div>
+          <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold mb-4">
+            En tiempo real con la nube
+          </div>
+          <div class="space-y-2.5">
+            <button onclick="window.__googleLogout(); closeModal();" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm">
+              Cerrar sesión
+            </button>
+            <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#242833] border border-[#2e3444] text-gray-200 font-semibold text-sm">
+              Cerrar
+            </button>
+          </div>`
+        : `
+          <div class="bg-[#242833] border border-[#2e3444] rounded-2xl p-4 mb-4">
+            <div class="text-xs text-gray-400">Estado actual</div>
+            <div class="text-sm font-bold text-amber-400 mt-1">${authInfo.syncStatus}</div>
+            <p class="text-[11px] text-gray-400 mt-1.5">Inicia sesión con Google para sincronizar tus tickets y repostajes en tiempo real en todos tus dispositivos.</p>
+          </div>
+          <div class="space-y-2.5">
+            <button onclick="window.__googleLogin(); closeModal();" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">
+              Iniciar sesión con Google
+            </button>
+            <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#242833] border border-[#2e3444] text-gray-200 font-semibold text-sm">
+              Cerrar
+            </button>
+          </div>`;
+
+      const html = `
+        <div class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4" onclick="closeModal(event)">
+          <div class="bg-[#1a1d24] border border-[#2e3444] w-full max-w-sm rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+            <h2 class="text-lg font-extrabold text-white mb-4">Mi cuenta</h2>
+            ${userCard}
           </div>
         </div>`;
       document.getElementById('modalRoot').innerHTML = html;
