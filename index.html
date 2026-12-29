@@ -284,6 +284,7 @@
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
       signOut,
       onAuthStateChanged,
       signInWithCustomToken
@@ -362,12 +363,21 @@
         window.showToast('Añade tu configuración de Firebase en el menú para activar Google', 'error');
         return;
       }
+      const provider = new GoogleAuthProvider();
       try {
-        const provider = new GoogleAuthProvider();
         await signInWithPopup(fbAuth, provider);
         window.showToast('Sesión iniciada con Google');
       } catch (e) {
-        window.showToast('No se pudo iniciar sesión con Google', 'error');
+        // Si el navegador móvil bloquea el popup, usar redirección en la misma pestaña
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await signInWithRedirect(fbAuth, provider);
+          } catch (err) {
+            window.showToast('Error Google: ' + (err.code || err.message), 'error');
+          }
+        } else {
+          window.showToast('Error Google: ' + (e.code || e.message), 'error');
+        }
       }
     };
 
