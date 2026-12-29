@@ -1300,24 +1300,86 @@
     function openBackupModal() {
       const html = `
         <div class="fixed inset-0 bg-black/75 z-50 flex items-end justify-center" onclick="closeModal(event)">
-          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444]" onclick="event.stopPropagation()">
+          <div class="modal-sheet bg-[#1a1d24] w-full max-w-lg rounded-t-2xl p-5 border-t border-[#2e3444] max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center mb-4">
               <h2 class="text-lg font-bold text-white">Copia de seguridad</h2>
               <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#242833] border border-[#2e3444] text-gray-300">✕</button>
             </div>
-            <p class="text-xs text-gray-400 mb-4">Exporta todos tus días y repostajes a un archivo JSON o restaura una copia anterior.</p>
+            <p class="text-xs text-gray-400 mb-4">Exporta todos tus días y repostajes a un archivo JSON, importa un archivo o pega el texto directamente.</p>
             <div class="space-y-2.5">
               <button onclick="exportBackup()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm">
                 ⬇️ Exportar copia (.json)
               </button>
               <label class="w-full py-3 rounded-xl bg-[#242833] border border-[#2e3444] text-white font-semibold text-sm flex items-center justify-center cursor-pointer">
                 ⬆️ Importar copia (.json)
-                <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+                <input type="file" accept=".json,application/json,text/plain" onchange="importBackup(event)" class="hidden" />
               </label>
+            </div>
+
+            <div class="border-t border-[#2e3444] mt-5 pt-4">
+              <label class="block text-xs font-bold text-white mb-2">📋 Pegar JSON directo</label>
+              <textarea id="pasteJsonInput" rows="4" placeholder='{"settings": {}, "days": [], "gas": [...]}' class="w-full bg-[#0f1115] border border-[#2e3444] rounded-xl p-3 text-xs text-gray-200 font-mono focus:outline-none focus:border-amber-500"></textarea>
+              <div class="grid grid-cols-2 gap-2 mt-2.5">
+                <button onclick="importPastedJson(true)" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                  ⛽ Solo Gasolina
+                </button>
+                <button onclick="importPastedJson(false)" class="py-2.5 rounded-xl bg-[#242833] border border-[#2e3444] text-white font-semibold text-xs">
+                  Restaurar todo
+                </button>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-2">
+                <b>Solo Gasolina</b> añade/reemplaza tus repostajes sin borrar los días guardados.
+              </p>
             </div>
           </div>
         </div>`;
       document.getElementById('modalRoot').innerHTML = html;
+    }
+
+    function cleanJsonText(raw) {
+      return String(raw || '')
+        .replace(/^\uFEFF/, '')
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2018\u2019]/g, "'")
+        .trim();
+    }
+
+    function applyImportedData(parsed, gasOnly) {
+      if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
+      if (gasOnly) {
+        if (!Array.isArray(parsed.gas)) throw new Error('No contiene datos de gasolina');
+        state.gas = parsed.gas;
+        saveState();
+        closeModal();
+        render();
+        showToast(`Gasolina importada (${parsed.gas.length} repostajes)`);
+        return;
+      }
+      if (!Array.isArray(parsed.days)) throw new Error('Formato inválido');
+      state = {
+        settings: parsed.settings || {},
+        days: parsed.days,
+        gas: Array.isArray(parsed.gas) ? parsed.gas : []
+      };
+      saveState();
+      closeModal();
+      render();
+      showToast('Copia restaurada');
+    }
+
+    function importPastedJson(gasOnly) {
+      const el = document.getElementById('pasteJsonInput');
+      const raw = cleanJsonText(el ? el.value : '');
+      if (!raw) {
+        showToast('Pega primero el texto JSON', 'error');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        applyImportedData(parsed, gasOnly);
+      } catch (e) {
+        showToast('JSON no válido: revisa el texto pegado', 'error');
+      }
     }
 
     function exportBackup() {
@@ -1339,17 +1401,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || !Array.isArray(parsed.days)) throw new Error('Formato inválido');
-          state = {
-            settings: parsed.settings || {},
-            days: parsed.days,
-            gas: Array.isArray(parsed.gas) ? parsed.gas : []
-          };
-          saveState();
-          closeModal();
-          render();
-          showToast('Copia restaurada');
+          const parsed = JSON.parse(cleanJsonText(reader.result));
+          applyImportedData(parsed, false);
         } catch (e) {
           showToast('Archivo JSON no válido', 'error');
         }
