@@ -1338,9 +1338,11 @@
 
     function cleanJsonText(raw) {
       return String(raw || '')
-        .replace(/^\uFEFF/, '')
+        .replace(/[\uFEFF\u200B-\u200D\u2060]/g, '')
+        .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
         .replace(/[\u201C\u201D]/g, '"')
         .replace(/[\u2018\u2019]/g, "'")
+        .replace(/,\s*([}\]])/g, '$1')
         .trim();
     }
 
