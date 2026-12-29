@@ -1345,6 +1345,14 @@
     }
 
     function cleanJsonText(raw) {
+      return String(raw || '')
+        .replace(/^\uFEFF/, '')
+        .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ' ')
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2018\u2019]/g, "'")
+        .trim();
+    }
+
     function applyImportedData(parsed, mode) {
       if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
       if (mode === 'gas' || mode === true) {
