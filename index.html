@@ -539,9 +539,9 @@
     function showToast(msg, type = 'ok') {
       const root = document.getElementById('toastRoot');
       const color = type === 'error' ? 'bg-red-600 border-red-400' : 'bg-emerald-600 border-emerald-400';
-      root.innerHTML = `<div class="${color} text-white text-xs font-semibold px-4 py-2 rounded-full border shadow-lg whitespace-nowrap">${msg}</div>`;
+      root.innerHTML = `<div class="${color} text-white text-xs font-semibold px-4 py-2 rounded-full border shadow-lg max-w-[90vw] text-center">${msg}</div>`;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
+      toastTimer = setTimeout(() => { root.innerHTML = ''; }, type === 'error' ? 4500 : 2400);
     }
 
     // Modal de confirmación (sin confirm/alert nativos)
@@ -1378,7 +1378,7 @@
         const parsed = JSON.parse(raw);
         applyImportedData(parsed, gasOnly);
       } catch (e) {
-        showToast('JSON no válido: revisa el texto pegado', 'error');
+        showToast('JSON no válido: ' + (e && e.message ? e.message : 'revisa el texto'), 'error');
       }
     }
 
@@ -1404,7 +1404,7 @@
           const parsed = JSON.parse(cleanJsonText(reader.result));
           applyImportedData(parsed, false);
         } catch (e) {
-          showToast('Archivo JSON no válido', 'error');
+          showToast('Archivo JSON no válido: ' + (e && e.message ? e.message : 'formato incorrecto'), 'error');
         }
       };
       reader.readAsText(file);
