@@ -137,7 +137,7 @@
       margin-top: 3px;
     }
 
-    /* Hoja A4 recortable (vista previa adaptable en pantalla: cuadrícula 2x2 para 4 tickets) */
+    /* Hoja A4 recortable (cuadrícula 3x2 para hasta 6 tickets pegados) */
     .a4-preview-outer {
       width: 100%;
       display: flex;
@@ -150,24 +150,27 @@
       height: 297mm;
       background: #ffffff;
       color: #000000;
-      padding: 16mm 14mm;
+      padding: 16mm 18mm;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
       display: grid;
-      grid-template-columns: repeat(2, 58mm);
-      grid-template-rows: repeat(2, auto);
+      grid-template-columns: repeat(3, 58mm);
+      grid-template-rows: repeat(2, 96mm);
       justify-content: center;
       align-content: center;
-      column-gap: 18mm;
-      row-gap: 14mm;
+      gap: 0;
       transform-origin: top center;
     }
     .a4-sheet .ticket-cut-cell {
-      border: 1px dashed #9ca3af;
-      padding: 1.5mm;
+      width: 58mm;
+      height: 96mm;
+      border: 0.8px dashed #6b7280;
+      margin: 0;
+      padding: 0;
       display: flex;
       justify-content: center;
       align-items: center;
       background: #ffffff;
+      overflow: hidden;
     }
     .a4-sheet .ticket-58 {
       box-shadow: none;
@@ -218,14 +221,20 @@
       }
       body.print-mode-a4 .a4-preview-outer {
         padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
         display: block !important;
       }
       body.print-mode-a4 .a4-sheet {
         transform: none !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         box-shadow: none !important;
         width: 210mm !important;
-        height: 297mm !important;
+        height: auto !important;
+        min-height: 297mm !important;
+        padding: 16mm 18mm !important;
       }
     }
   </style>
@@ -416,7 +425,7 @@
     const WEEKDAYS_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
     const STORAGE_KEY = 'tickets_taxi_58mm_pwa_v2';
-    const MAX_A4_TICKETS = 4;
+    const MAX_A4_TICKETS = 6;
 
     let state = loadState();
     let currentTab = 'days';
@@ -1155,7 +1164,7 @@
     }
 
     // =========================================
-    // IMPRESIÓN (58mm y A4 2x2)
+    // IMPRESIÓN (58mm y A4 3x2)
     // =========================================
     function setPrintFormat(fmt) {
       printFormat = fmt;
@@ -1512,7 +1521,7 @@
               58 mm (Térmica)
             </button>
             <button onclick="setPrintFormat('a4')" class="py-2 rounded-lg text-xs font-bold transition-colors ${printFormat === 'a4' ? 'bg-amber-500 text-black' : 'text-gray-400'}">
-              A4 (4 días)
+              A4 (6 días)
             </button>
           </div>`;
 
@@ -1533,7 +1542,7 @@
               ${renderTicketHTML(day)}
             </div>`;
         } else {
-          // Modo A4: hasta 4 días por hoja (2 columnas x 2 filas) seleccionados con calendario
+          // Modo A4: hasta 6 días por hoja (3 columnas x 2 filas) pegados para cortar de una sola pasada
           const selectedDays = a4SelectedIds
             .map(id => state.days.find(d => d.id === id))
             .filter(Boolean);
@@ -1543,7 +1552,7 @@
               <button onclick="openCalendarModal('printA4', '${(selectedDays[0] && selectedDays[0].date) || '2026-12-01'}')" class="w-full bg-[#1a1d24] border border-[#2e3444] rounded-xl px-4 py-3 flex justify-between items-center">
                 <div class="text-left">
                   <div class="text-xs font-bold text-white">Seleccionar días en calendario</div>
-                  <div class="text-[11px] text-gray-400 mt-0.5">Máximo ${MAX_A4_TICKETS} tickets centrados en cuadrícula 2×2</div>
+                  <div class="text-[11px] text-gray-400 mt-0.5">Máximo ${MAX_A4_TICKETS} tickets pegados en cuadrícula 3×2</div>
                 </div>
                 <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${a4SelectedIds.length >= MAX_A4_TICKETS ? 'bg-amber-500 text-black' : 'bg-[#242833] text-amber-400'}">
                   ${a4SelectedIds.length} / ${MAX_A4_TICKETS}
@@ -1559,7 +1568,7 @@
               </div>
             </div>
             <p class="no-print text-center text-[11px] text-gray-400 mt-1">
-              Hoja A4 (210 × 297 mm) · Cuadrícula 2 × 2 de tickets de 58 mm con borde discontinuo de corte.
+              Hoja A4 (210 × 297 mm) · Cuadrícula 3 × 2 de tickets de 58 × 96 mm pegados para cortar de una pasada.
             </p>`;
 
           requestAnimationFrame(scaleA4Preview);
